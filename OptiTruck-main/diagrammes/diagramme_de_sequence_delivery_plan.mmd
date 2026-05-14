@@ -1,0 +1,57 @@
+sequenceDiagram
+    autonumber 1
+    participant Utilisateur as Utilisateur
+    participant Frontend as Interface_Web
+    participant Backend as Serveur_Backend
+    participant Plan as PlanificationEngineEnhanced
+    participant Extractor as DataExtractor
+    participant Stock as StockManager
+    participant Builder as TourneeBuilder
+    participant Route as RouteOptimizer
+    participant Metrics as MetricsCalculator
+    participant Formatter as ResponseFormatter
+    participant DB as Base_de_Donnees
+
+    Utilisateur ->> Frontend: Demande planification de livraison
+    Frontend ->> Backend: POST /api/planification
+    activate Backend
+    Backend ->> Plan: new PlanificationEngineEnhanced(PDO)
+    Plan ->> Extractor: extraireDonneesCompletes(date)
+    activate Extractor
+    Extractor ->> DB: SELECT commandes, camions, stocks, clients, chauffeurs
+    DB -->> Extractor: Renvoie données brutes
+    Extractor ->> Extractor: enrichirDonnees(donnees)
+    Extractor -->> Plan: Données enrichies
+    deactivate Extractor
+
+    Plan ->> Stock: verifierEtAllouerStocks(commandes, stocks)
+    activate Stock
+    Stock ->> DB: SELECT stock disponible / mise à jour réservations
+    DB -->> Stock: Stock optimal trouvé
+    Stock -->> Plan: Commandes avec stocks alloués
+    deactivate Stock
+
+    Plan ->> Builder: construireTourneeAvecStocks(camion, commandes, donnees)
+    activate Builder
+    Builder ->> Route: optimiserItineraire(points, contraintes)
+    activate Route
+    Route -->> Builder: Itinéraire optimisé
+    Builder ->> Builder: Construire tournee détaillée
+    Builder -->> Plan: Tournées optimisées
+    deactivate Builder
+    deactivate Route
+
+    Plan ->> Metrics: calculerMetriquesCompletes(tournees, donnees)
+    activate Metrics
+    Metrics -->> Plan: Métriques calculées
+    deactivate Metrics
+
+    Plan ->> Formatter: formaterReponseComplete(tournees, metriques, recommandations, tempsExecution)
+    activate Formatter
+    Formatter -->> Plan: Réponse JSON formattée
+    deactivate Formatter
+
+    Plan -->> Backend: Résultat planification
+    Backend -->> Frontend: 200 OK + planification complète
+    Frontend -->> Utilisateur: Affiche le plan optimisé et les métriques
+    deactivate Backend

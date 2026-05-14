@@ -1,0 +1,46 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Admin" as Admin
+actor "Chauffeur" as Chauffeur
+
+rectangle "Système de Gestion Logistique" {
+
+(Se connecter)
+(Se déconnecter)
+
+package "Gestion Chauffeurs & Camions" {
+(Ajouter chauffeurs)
+(Consulter chauffeurs)
+(Ajouter camion)
+}
+
+package "Gestion Commandes" {
+(Importer commandes)
+(Faire planification)
+(Consulter planification)
+}
+
+package "Suivi Chauffeurs" {
+(Consulter mes camions)
+(Consulter mes trajets)
+}
+
+Admin --> (Se connecter)
+Admin --> (Se déconnecter)
+Admin --> (Ajouter chauffeurs)
+Admin --> (Consulter chauffeurs)
+Admin --> (Ajouter camion)
+Admin --> (Importer commandes)
+Admin --> (Faire planification)
+Admin --> (Consulter planification)
+
+Chauffeur --> (Se connecter)
+Chauffeur --> (Se déconnecter)
+Chauffeur --> (Consulter mes camions)
+Chauffeur --> (Consulter mes trajets)
+
+}
+
+@enduml

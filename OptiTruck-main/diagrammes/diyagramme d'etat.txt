@@ -1,0 +1,39 @@
+@startuml
+[*] --> NonConnecté
+
+state NonConnecté {
+[*] --> Connexion
+Connexion --> Authentification : Entrer identifiants
+Authentification --> Connecté : Login réussi
+Authentification --> ErreurAuth : Login échoué
+ErreurAuth --> Connexion : Réessayer
+}
+
+state Connecté {
+[*] --> ChargementDashboard
+ChargementDashboard --> DashboardAdmin : Rôle = admin
+ChargementDashboard --> DashboardChauffeur : Rôle = chauffeur
+
+state DashboardAdmin {
+[*] --> ConsultationChauffeurs
+ConsultationChauffeurs --> GestionCamions
+GestionCamions --> ImportCommandes
+ImportCommandes --> PlanificationLivraison
+PlanificationLivraison --> GestionUtilisateurs
+GestionUtilisateurs --> ConsultationChauffeurs
+GestionUtilisateurs --> Deconnexion : Cliquer "Déconnexion"
+}
+
+state DashboardChauffeur {
+[*] --> VoirCommandes
+VoirCommandes --> MarquerLivraison
+MarquerLivraison --> VoirCamion
+VoirCamion --> ModifierInfos
+ModifierInfos --> VoirCommandes
+ModifierInfos --> Deconnexion : Cliquer "Déconnexion"
+}
+}
+
+Deconnexion --> NonConnecté
+
+@enduml

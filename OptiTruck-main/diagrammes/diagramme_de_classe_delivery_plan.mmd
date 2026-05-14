@@ -1,0 +1,81 @@
+classDiagram
+    class PlanificationEngineEnhanced {
+        +genererPlanificationComplete(date = null)
+        -initializeModules()
+        -extraireDonneesCompletes(date)
+        -planificationProgressive(donnees)
+        -planificationUrgence(donnees)
+        -traiterCommandesRestantes(resultat, donnees)
+        -calculerMetriquesFinales(resultat, donnees)
+        -genererRecommandations(metriques, resultat)
+        -sauvegarderPlanification(tournees, metriques, date)
+        -logInfo(message)
+        -logError(message)
+    }
+
+    class DataExtractor {
+        +extraireDonneesCompletes(date = null)
+        -extraireCommandes(date)
+        -extraireCamions()
+        -extraireStocks()
+        -extraireClients()
+        -extraireChauffeurs()
+        -enrichirDonnees(donnees)
+        -calculerScoreUrgence(commande)
+        -calculerDistance(lat1, lng1, lat2, lng2)
+    }
+
+    class StockManager {
+        +verifierEtAllouerStocks(commandes, stocks)
+        -trouverStockOptimal(commande, stocks)
+        -verifierQuantiteStockStrict(stockId, produit)
+        -reserverStock(stockId, produit, quantite)
+        -calculerScoreStock(distanceClient, distanceAtelier, quantiteDisponible, quantiteDemandee)
+        -calculerDistance(lat1, lng1, lat2, lng2)
+    }
+
+    class RouteOptimizer {
+        +optimiserItineraire(points, contraintes = [])
+        -choisirAlgorithmeOptimisation(points, matriceDistances, contraintes)
+        -algorithmeSimple(points, matriceDistances)
+        -algorithmeNearestNeighbor(points, matriceDistances, contraintes)
+        -algorithme2Opt(points, matriceDistances, contraintes)
+        -algorithmeHybride(points, matriceDistances, contraintes)
+        -calculerMatriceDistances(points)
+        -validerContraintes(itineraire, metriques, contraintes)
+    }
+
+    class TourneeBuilder {
+        +construireTourneeAvecStocks(camion, commandes, donnees)
+        -organiserCommandesParStock(commandes)
+        -optimiserOrdreVisite(commandesParStock, donnees)
+        -construireTourneeDetaillee(camion, etapesOptimisees, donnees)
+        -calculerDistance(lat1, lng1, lat2, lng2)
+    }
+
+    class MetricsCalculator {
+        +calculerMetriquesCompletes(tournees, donnees)
+        -compterCommandesTotales(tournees)
+        -calculerDistanceTotale(tournees)
+        -calculerTempsTotalMinutes(tournees)
+        -calculerCouts(metriques, tournees)
+        -calculerPerformances(metriques, tournees, donnees)
+    }
+
+    class ResponseFormatter {
+        +formaterReponseComplete(tournees, metriques, recommandations, tempsExecution)
+        -formaterVehicule(tournee)
+        -genererPlanDetaille(tournee)
+        -formaterLivraisons(livraisons)
+        -calculerNbStocksVisites(tournees)
+        -calculerEfficacitePlanification(tournees, metriques)
+    }
+
+    PlanificationEngineEnhanced --> DataExtractor : utilise
+    PlanificationEngineEnhanced --> StockManager : utilise
+    PlanificationEngineEnhanced --> RouteOptimizer : utilise
+    PlanificationEngineEnhanced --> TourneeBuilder : utilise
+    PlanificationEngineEnhanced --> MetricsCalculator : utilise
+    PlanificationEngineEnhanced --> ResponseFormatter : utilise
+    TourneeBuilder --> RouteOptimizer : utilise
+    StockManager --> DataExtractor : lit données de commandes

@@ -1,0 +1,130 @@
+@startuml
+title <b><color:#1976D2>🚛 Diagramme de Séquence – Système de Planification OptiTruck</color></b>
+
+' === Paramètres globaux ===
+skinparam sequence {
+  ArrowColor #1565C0
+  ArrowFontColor #0D47A1
+  ArrowFontSize 11
+  ArrowThickness 2
+  ActorBorderColor #0277BD
+  ActorBackgroundColor #E3F2FD
+  ActorFontColor #0D47A1
+  ActorFontSize 13
+  ActorFontStyle bold
+  LifeLineBorderColor #42A5F5
+  LifeLineBackgroundColor #FFFFFF
+  ParticipantBorderColor #1976D2
+  ParticipantBackgroundColor #F8F8F8
+  ParticipantFontColor #0D47A1
+  ParticipantFontSize 11
+  ParticipantFontStyle bold
+  MessageFontSize 11
+  MessageFontColor #1565C0
+  NoteBackgroundColor #FFF9C4
+  NoteBorderColor #F57F17
+  NoteFontColor #E65100
+  NoteFontSize 10
+  GroupBackgroundColor #F8F9FA
+  GroupBorderColor #6C757D
+}
+
+' === Définition des acteurs et participants avec couleurs ===
+actor "👨‍💻 Utilisateur" as U #E3F2FD
+participant "📊 DataExtractor" as A #A5D6A7
+participant "🎯 delivery_plan" as C #81C784
+participant "📦 StockManager" as B #FFE082
+participant "🛣️ TourneeBuilder" as D #FFAB91
+participant "🔄 RouteOptimizer" as E #EF9A9A
+participant "📈 MetricsCalculator" as F #90CAF9
+participant "📋 ResponseFormatter" as G #CE93D8
+participant "💾 Save_delivery_plan" as H #F48FB1
+
+' === Activation des lifelines ===
+activate C
+
+' === Séquence principale avec groupes logiques ===
+group <b><color:#2E7D32>Phase 1: Extraction et Préparation</color></b>
+    U -> A : <b><color:#1565C0>1.</color></b> 📥 Importer données\n(commandes, stocks, camions)
+    activate A
+    A -> C : <b><color:#1565C0>2.</color></b> 📤 Transmettre données préparées
+    deactivate A
+end
+
+group <b><color:#F57C00>Phase 2: Validation et Allocation</color></b>
+    C -> B : <b><color:#1565C0>3.</color></b> 🔍 Vérifier disponibilité\net allouer stocks
+    activate B
+    B --> C : <b><color:#1565C0>4.</color></b> ✅ Stocks validés /\n❌ indisponibles
+    deactivate B
+end
+
+group <b><color:#D32F2F>Phase 3: Construction et Optimisation</color></b>
+    C -> D : <b><color:#1565C0>5.</color></b> 🏗️ Construire la tournée\n(Atelier → Stock → Clients → Retour)
+    activate D
+    D -> E : <b><color:#1565C0>6.</color></b> ⚡ Optimiser l'ordre des trajets
+    activate E
+    deactivate E
+    deactivate D
+end
+
+group <b><color:#1976D2>Phase 4: Analyse et Formatage</color></b>
+    C -> F : <b><color:#1565C0>7.</color></b> 📊 Calculer métriques globales
+    activate F
+    F --> C : <b><color:#1565C0>8.</color></b> 📈 Résultats metrics
+    deactivate F
+    
+    C -> G : <b><color:#1565C0>9.</color></b> 🎨 Formater réponse finale
+    activate G
+    G --> C : <b><color:#1565C0>10.</color></b> 📄 Réponse formatée
+    deactivate G
+end
+
+group <b><color:#7B1FA2>Phase 5: Présentation et Sauvegarde</color></b>
+    C -> U : <b><color:#1565C0>11.</color></b> 🖥️ Afficher les trajets
+    U --> C : <b><color:#1565C0>12.</color></b> ✔️ Confirmer le plan
+    
+    C -> H : <b><color:#1565C0>13.</color></b> 💾 Sauvegarder le plan final
+    activate H
+    H --> U : <b><color:#1565C0>14.</color></b> ✅ Confirmation +\n📋 plan optimisé
+    deactivate H
+end
+
+' === Feedback loop ===
+F -> C : <color:#FF6F00><i>🔄 Feedback d'optimisation\n(réajustement possible)</i></color>
+
+deactivate C
+
+' === Notes avec couleurs de fond ===
+note over A,C #E8F5E8
+<b><color:#2E7D32>🔧 Couche Extraction & Préparation</color></b>
+<i>Transformation des données brutes en informations exploitables</i>
+• Parsing des fichiers d'entrée
+• Validation et nettoyage des données
+• Structuration pour traitement
+end note
+
+note over D,E #FFEBEE
+<b><color:#D32F2F>⚙️ Couche Construction Tactique</color></b>
+<i>Génération et optimisation des tournées</i>
+• Algorithmes de construction
+• Optimisation des parcours
+• Contraintes métier appliquées
+end note
+
+note over F,G #E3F2FD
+<b><color:#1976D2>📊 Couche Analyse & Affichage</color></b>
+<i>Calcul et formatage avant restitution</i>
+• KPIs et métriques
+• Formatage des résultats
+• Interface utilisateur
+end note
+
+note over H #F3E5F5
+<b><color:#7B1FA2>💾 Couche Persistance</color></b>
+<i>Sauvegarde du plan final après confirmation</i>
+• Stockage sécurisé
+• Historique des plans
+• Backup et récupération
+end note
+
+@enduml

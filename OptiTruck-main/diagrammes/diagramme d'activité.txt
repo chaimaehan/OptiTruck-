@@ -1,0 +1,41 @@
+@startuml
+start
+
+:Page d'accueil;
+:Entrer login / mot de passe;
+:Soumettre le formulaire de connexion;
+
+:Vérification des identifiants et du rôle utilisateur;
+
+if (Rôle = Admin ?) then (oui)
+:Accès au dashboard Admin;
+
+partition "Espace Admin" {
+:Ajouter/modifier/supprimer chauffeurs;
+:Ajouter/modifier camions;
+:Affecter camions aux chauffeurs;
+:Importer les commandes (Excel);
+:Consulter état des livraisons;
+:Gérer utilisateurs (CRUD);
+}
+
+else (non)
+if (Rôle = Chauffeur ?) then (oui)
+:Accès au dashboard Chauffeur;
+partition "Espace Chauffeur" {
+  :Voir les commandes assignées;
+  :Marquer commande comme livrée;
+  :Voir les infos du camion attribué;
+  :Modifier ses infos personnelles;
+}
+else
+:Afficher message d'erreur;
+stop
+endif
+endif
+
+:Déconnexion;
+:Redirection vers la page de connexion;
+
+stop
+@enduml

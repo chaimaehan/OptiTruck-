@@ -1,0 +1,201 @@
+@startuml
+title <b><color:#1976D2>🔐 Diagramme de Séquence – Authentification et Autorisation OptiTruck</color></b>
+
+' === Paramètres visuels ===
+skinparam sequence {
+    ArrowColor #1565C0
+    ArrowFontColor #0D47A1
+    ArrowFontSize 10
+    ArrowThickness 2
+    ActorBorderColor #0277BD
+    ActorBackgroundColor #E3F2FD
+    ActorFontColor #0D47A1
+    ActorFontSize 12
+    ActorFontStyle bold
+    LifeLineBorderColor #42A5F5
+    LifeLineBackgroundColor #FFFFFF
+    ParticipantBorderColor #1976D2
+    ParticipantBackgroundColor #F8F8F8
+    ParticipantFontColor #0D47A1
+    ParticipantFontSize 11
+    ParticipantFontStyle bold
+    MessageFontSize 10
+    MessageFontColor #1565C0
+    NoteBackgroundColor #FFF9C4
+    NoteBorderColor #F57F17
+    NoteFontColor #E65100
+    NoteFontSize 9
+    GroupBackgroundColor #F8F9FA
+    GroupBorderColor #6C757D
+    GroupHeaderFontSize 11
+}
+
+' === Définition des participants ===
+actor "👤 Utilisateur" as User #E3F2FD
+participant "🌐 Interface Web" as Frontend #E8F5E8
+participant "⚙️ Serveur Backend" as Backend #FFE082
+participant "💾 Base de Données" as DB #F48FB1
+
+' === Phase d'authentification ===
+group <b><color:#2E7D32>🔐 Phase d'Authentification</color></b>
+    User -> Frontend : <b>1.</b> 📝 Saisir identifiants\n(username, password)
+    activate Frontend
+    
+    Frontend -> Backend : <b>2.</b> 🔒 POST /api/login\n(identifiants chiffrés)
+    activate Backend
+    
+    Backend -> DB : <b>3.</b> 🔍 SELECT * FROM users\nWHERE username = ?
+    activate DB
+    DB --> Backend : <b>4.</b> 📋 Informations utilisateur + rôle
+    deactivate DB
+    
+    alt <b><color:#4CAF50>✅ Identifiants valides</color></b>
+        Backend -> Backend : <b>5.</b> 🔑 Génère token JWT\n+ définit permissions
+        Backend --> Frontend : <b>6.</b> ✅ Token + rôle + permissions
+        Frontend --> User : <b>7.</b> 🎉 Connexion réussie
+    else <b><color:#F44336>❌ Identifiants invalides</color></b>
+        Backend --> Frontend : <b>6'.</b> ❌ 401 Unauthorized
+        Frontend --> User : <b>7'.</b> 🚫 Erreur d'authentification
+    end
+    
+    deactivate Backend
+    deactivate Frontend
+end
+
+' === Utilisation selon le rôle Admin ===
+group <b><color:#FF6F00>👨‍💼 Fonctionnalités Admin</color></b>
+    alt <b>Si rôle = Admin</b>
+        
+        ' Gestion chauffeurs
+        User -> Frontend : <b>8.</b> 👥 Accéder gestion chauffeurs
+        activate Frontend
+        Frontend -> Backend : <b>9.</b> 🔐 GET /api/chauffeurs\n(avec token JWT)
+        activate Backend
+        Backend -> Backend : <b>10.</b> ✔️ Vérifie token + rôle admin
+        Backend -> DB : <b>11.</b> 📋 SELECT * FROM chauffeurs
+        activate DB
+        DB --> Backend : <b>12.</b> 👥 Liste chauffeurs
+        deactivate DB
+        Backend --> Frontend : <b>13.</b> 📤 Liste chauffeurs
+        Frontend --> User : <b>14.</b> 📊 Afficher tableau chauffeurs
+        deactivate Backend
+        deactivate Frontend
+        
+        ' Gestion véhicules
+        User -> Frontend : <b>15.</b> 🚛 Ajouter nouveau véhicule
+        activate Frontend
+        Frontend -> Backend : <b>16.</b> 🔐 POST /api/vehicules\n(données véhicule + token)
+        activate Backend
+        Backend -> Backend : <b>17.</b> ✔️ Vérifie token + permissions
+        Backend -> DB : <b>18.</b> ➕ INSERT INTO vehicules(...)
+        activate DB
+        DB --> Backend : <b>19.</b> ✅ Véhicule créé (ID)
+        deactivate DB
+        Backend --> Frontend : <b>20.</b> ✅ Confirmation création
+        Frontend --> User : <b>21.</b> 🎉 Véhicule ajouté avec succès
+        deactivate Backend
+        deactivate Frontend
+        
+        ' Import commandes
+        User -> Frontend : <b>22.</b> 📥 Importer fichier commandes
+        activate Frontend
+        Frontend -> Backend : <b>23.</b> 🔐 POST /api/commandes/import\n(fichier + token)
+        activate Backend
+        Backend -> Backend : <b>24.</b> ✔️ Vérifie token + traite fichier
+        Backend -> DB : <b>25.</b> 📊 INSERT INTO commandes(...)\n(batch insertion)
+        activate DB
+        DB --> Backend : <b>26.</b> ✅ X commandes importées
+        deactivate DB
+        Backend --> Frontend : <b>27.</b> ✅ Import terminé (rapport)
+        Frontend --> User : <b>28.</b> 📈 Rapport d'import affiché
+        deactivate Backend
+        deactivate Frontend
+        
+        ' Planification principale
+        User -> Frontend : <b>29.</b> 🎯 Lancer planification
+        activate Frontend
+        Frontend -> Backend : <b>30.</b> 🔐 POST /api/planification\n(paramètres + token)
+        activate Backend
+        Backend -> Backend : <b>31.</b> ✔️ Vérifie token + lance algorithme
+        
+        note over Backend #FFCDD2
+        <b>🔄 Algorithme de planification</b>
+        (Voir diagramme de séquence détaillé)
+        end note
+        
+        Backend -> DB : <b>32.</b> 💾 INSERT INTO tournees(...)\nINSERT INTO livraisons(...)
+        activate DB
+        DB --> Backend : <b>33.</b> ✅ Plan sauvegardé
+        deactivate DB
+        Backend --> Frontend : <b>34.</b> 📋 Plan optimisé + métriques
+        Frontend --> User : <b>35.</b> 🗺️ Afficher plan sur carte
+        deactivate Backend
+        deactivate Frontend
+    end
+end
+
+' === Utilisation selon le rôle Chauffeur ===
+group <b><color:#4CAF50>🚛 Fonctionnalités Chauffeur</color></b>
+    alt <b>Si rôle = Chauffeur</b>
+        
+        ' Consultation véhicule
+        User -> Frontend : <b>36.</b> 🚛 Consulter mon véhicule
+        activate Frontend
+        Frontend -> Backend : <b>37.</b> 🔐 GET /api/chauffeur/vehicule\n(token)
+        activate Backend
+        Backend -> Backend : <b>38.</b> ✔️ Vérifie token + rôle chauffeur
+        Backend -> DB : <b>39.</b> 🔍 SELECT * FROM vehicules\nWHERE chauffeur_id = ?
+        activate DB
+        DB --> Backend : <b>40.</b> 🚛 Véhicule assigné
+        deactivate DB
+        Backend --> Frontend : <b>41.</b> 📤 Détails véhicule
+        Frontend --> User : <b>42.</b> 📋 Afficher infos véhicule
+        deactivate Backend
+        deactivate Frontend
+        
+        ' Consultation trajets
+        User -> Frontend : <b>43.</b> 🗺️ Voir mes trajets du jour
+        activate Frontend
+        Frontend -> Backend : <b>44.</b> 🔐 GET /api/chauffeur/trajets\n(date + token)
+        activate Backend
+        Backend -> Backend : <b>45.</b> ✔️ Vérifie token + récupère trajets
+        Backend -> DB : <b>46.</b> 📍 SELECT * FROM livraisons\nWHERE chauffeur_id = ? AND date = ?
+        activate DB
+        DB --> Backend : <b>47.</b> 🛣️ Trajets du jour
+        deactivate DB
+        Backend --> Frontend : <b>48.</b> 📍 Liste trajets optimisés
+        Frontend --> User : <b>49.</b> 🗺️ Afficher sur carte GPS
+        deactivate Backend
+        deactivate Frontend
+    end
+end
+
+' === Phase de déconnexion ===
+group <b><color:#9C27B0>🚪 Phase de Déconnexion</color></b>
+    User -> Frontend : <b>50.</b> 🚪 Clique "Déconnexion"
+    activate Frontend
+    Frontend -> Backend : <b>51.</b> 🔐 POST /api/logout\n(token JWT)
+    activate Backend
+    Backend -> Backend : <b>52.</b> 🗑️ Invalide token\n(blacklist/expiration)
+    Backend --> Frontend : <b>53.</b> ✅ Déconnexion confirmée
+    Frontend --> User : <b>54.</b> 👋 Redirection page connexion
+    deactivate Backend
+    deactivate Frontend
+end
+
+' === Notes explicatives ===
+note over Frontend, Backend #E8F5E8
+<b><color:#2E7D32>🔐 Sécurité JWT</color></b>
+• Token avec expiration (24h)
+• Vérification à chaque requête
+• Permissions basées sur les rôles
+end note
+
+note over DB #F3E5F5
+<b><color:#7B1FA2>💾 Base de Données</color></b>
+• users (auth + rôles)
+• chauffeurs, vehicules
+• commandes, tournees, livraisons
+end note
+
+@enduml
